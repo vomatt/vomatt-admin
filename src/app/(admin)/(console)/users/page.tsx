@@ -38,6 +38,10 @@ const INACTIVE_DAYS = {
 
 const PLANS = { FREE: 'Free', PRO: 'Pro' };
 
+const STATUSES = { active: 'Active', suspended: 'Suspended' };
+
+const ROLES = { user: 'User', moderator: 'Moderator', admin: 'Admin' };
+
 /** A select's value from the URL, or '' when it is not one of `options` (an old or hand-edited link the API would reject). */
 function option(value: string, options: Record<string, string>) {
 	return Object.hasOwn(options, value) ? value : '';
@@ -58,8 +62,8 @@ export default async function UsersPage({ searchParams }: PageProps<'/users'>) {
 	const filters = {
 		q: readParam(params, 'q'),
 		emailDomain: readParam(params, 'emailDomain'),
-		status: readSelectParam(params, 'status'),
-		role: readSelectParam(params, 'role'),
+		status: option(readSelectParam(params, 'status'), STATUSES),
+		role: option(readSelectParam(params, 'role'), ROLES),
 		authMethod: option(readSelectParam(params, 'authMethod'), AUTH_METHODS),
 		plan: option(readSelectParam(params, 'plan'), PLANS),
 		inactiveDays: option(
@@ -121,13 +125,13 @@ export default async function UsersPage({ searchParams }: PageProps<'/users'>) {
 					name="status"
 					label="Status"
 					defaultValue={filters.status}
-					options={{ active: 'Active', suspended: 'Suspended' }}
+					options={STATUSES}
 				/>
 				<FilterSelect
 					name="role"
 					label="Role"
 					defaultValue={filters.role}
-					options={{ user: 'User', moderator: 'Moderator', admin: 'Admin' }}
+					options={ROLES}
 				/>
 				<FilterSelect
 					name="authMethod"

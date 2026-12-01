@@ -6,6 +6,7 @@ import { ConfirmAction } from '@/components/admin/ConfirmAction';
 import { EntityLink } from '@/components/admin/EntityLink';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { PollStatusBadge } from '@/components/admin/PollStatusBadge';
+import { EndTimeDialog } from '@/components/polls/EndTimeDialog';
 import { AUDIENCE_LABELS, VOTER_VISIBILITY_LABELS } from '@/components/polls/labels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -105,6 +106,13 @@ export default async function PollPage({ params }: PageProps<'/polls/[pollId]'>)
 						label="Turn Pro on"
 						title="Turn Pro on for this poll?"
 						description="Only users with a verified phone number can vote, ballots can't be anonymous, and voters are hidden from everyone."
+					/>
+				)}
+				{deleted || status === 'ended' ? null : (
+					<EndTimeDialog
+						pollId={poll.id}
+						endTime={poll.endTime}
+						extendOnly={poll.audience === 'PUBLIC' && status === 'open'}
 					/>
 				)}
 				{closable ? (

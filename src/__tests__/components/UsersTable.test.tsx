@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import type { AdminUser } from '@/types';
@@ -88,6 +88,31 @@ describe('UsersTable', () => {
 		render(<UsersTable users={[alice]} />);
 
 		expect(parseFloat(userHeader().style.width)).toBe(200);
+	});
+
+	it('ignores saved widths that are not numbers', () => {
+		localStorage.setItem(
+			'vomatt-admin:users-table:widths',
+			'{"user":"wide"}'
+		);
+
+		render(<UsersTable users={[alice]} />);
+
+		expect(parseFloat(userHeader().style.width)).toBe(200);
+	});
+
+	it('saves widths to localStorage once a drag settles', () => {
+		jest.useFakeTimers();
+		render(<UsersTable users={[alice]} />);
+
+		dragUserColumn(80);
+		expect(localStorage.getItem('vomatt-admin:users-table:widths')).toBeNull();
+
+		act(() => jest.advanceTimersByTime(300));
+		expect(
+			JSON.parse(localStorage.getItem('vomatt-admin:users-table:widths')!)
+		).toEqual({ user: 280 });
+		jest.useRealTimers();
 	});
 
 	it('still resizes when localStorage refuses writes', () => {

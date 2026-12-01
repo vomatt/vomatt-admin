@@ -11,6 +11,16 @@ export function formatDateTime(iso: string | null) {
 	return iso ? dateTime.format(new Date(iso)) : '—';
 }
 
+/** An instant as a Taipei wall time for `<input type="datetime-local">` (Taipei has no DST). */
+export function toTaipeiLocal(iso: string) {
+	return new Date(Date.parse(iso) + 8 * 60 * 60 * 1000).toISOString().slice(0, 16);
+}
+
+/** The reverse of {@link toTaipeiLocal}: a `datetime-local` value read as Taipei time. */
+export function fromTaipeiLocal(local: string) {
+	return `${local}:00+08:00`;
+}
+
 /** `authMethod` values, as the API lists them, with their labels. */
 export const AUTH_METHODS: Record<string, string> = {
 	email_otp: 'Email code',
