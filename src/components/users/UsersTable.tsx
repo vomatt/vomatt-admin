@@ -126,17 +126,25 @@ function readWidths() {
 				localStorage.getItem(WIDTHS_KEY) ?? '{}'
 			);
 			if (saved && typeof saved === 'object' && !Array.isArray(saved))
-				widths = saved as ColumnSizingState;
+				widths = Object.fromEntries(
+					Object.entries(saved).filter(([, size]) => Number.isFinite(size))
+				);
 		} catch {}
 	}
 	return widths;
 }
 
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
 function writeWidths(update: Updater<ColumnSizingState>) {
 	widths = typeof update === 'function' ? update(readWidths()) : update;
-	try {
-		localStorage.setItem(WIDTHS_KEY, JSON.stringify(widths));
-	} catch {}
+	// A drag updates on every pointer move, so save once it settles
+	clearTimeout(saveTimer);
+	saveTimer = setTimeout(() => {
+		try {
+			localStorage.setItem(WIDTHS_KEY, JSON.stringify(widths));
+		} catch {}
+	}, 300);
 	listeners.forEach((listener) => listener());
 }
 
@@ -176,6 +184,7 @@ export function UsersTable({ users }: { users: AdminUser[] }) {
 										aria-orientation="vertical"
 										aria-label={`Resize ${header.column.id} column`}
 										aria-valuenow={header.getSize()}
+										aria-valuetext={`${header.getSize()} pixels`}
 										tabIndex={0}
 										onKeyDown={(event) => {
 											const step =

@@ -1,12 +1,15 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 jest.mock('@/lib/api/services/users', () => ({ setUserRoles: jest.fn() }));
+jest.mock('@/lib/api/services/polls', () => ({ setPollEndTime: jest.fn() }));
 
 import { ConfirmAction } from '@/components/admin/ConfirmAction';
 import { FilterChip } from '@/components/admin/FilterChip';
 import { Pagination } from '@/components/admin/Pagination';
 import { PollStatusBadge } from '@/components/admin/PollStatusBadge';
+import { EndTimeDialog } from '@/components/polls/EndTimeDialog';
 import { RolesForm } from '@/components/users/RolesForm';
+import { setPollEndTime } from '@/lib/api/services/polls';
 import { setUserRoles } from '@/lib/api/services/users';
 
 describe('ConfirmAction', () => {
@@ -104,5 +107,44 @@ describe('RolesForm', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Save roles' }));
 
 		expect(await screen.findByRole('alert')).toHaveTextContent('The only active admin');
+	});
+});
+
+describe('EndTimeDialog', () => {
+	function openAndSet(local: string) {
+		render(<EndTimeDialog pollId="p1" endTime="2026-12-01T01:00:00Z" extendOnly={false} />);
+		fireEvent.click(screen.getByRole('button', { name: 'Change end time' }));
+		const input = screen.getByLabelText('Ends (Taipei time)');
+		expect(input).toHaveValue('2026-12-01T09:00');
+		fireEvent.change(input, { target: { value: local } });
+		fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+	}
+
+	it('sends the picked Taipei time and closes', async () => {
+		jest.mocked(setPollEndTime).mockResolvedValue({ ok: true, data: {} as never });
+
+		openAndSet('2026-12-03T18:30');
+
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		expect(setPollEndTime).toHaveBeenCalledWith('p1', '2026-12-03T18:30:00+08:00');
+	});
+
+	it('keeps the dialog open with the API error', async () => {
+		jest.mocked(setPollEndTime).mockResolvedValue({ ok: false, message: 'End time cannot be in the past' });
+
+		openAndSet('2026-01-01T00:00');
+
+		expect(await screen.findByText('End time cannot be in the past')).toBeInTheDocument();
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+	});
+});
+
+describe('EndTimeDialog on an open Public poll', () => {
+	it('says it can only be extended and sets the current end as the minimum', () => {
+		render(<EndTimeDialog pollId="p1" endTime="2026-12-01T01:00:00Z" extendOnly />);
+		fireEvent.click(screen.getByRole('button', { name: 'Change end time' }));
+
+		expect(screen.getByText(/can only be extended/)).toBeInTheDocument();
+		expect(screen.getByLabelText('Ends (Taipei time)')).toHaveAttribute('min', '2026-12-01T09:00');
 	});
 });

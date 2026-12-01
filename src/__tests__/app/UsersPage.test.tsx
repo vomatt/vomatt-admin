@@ -104,6 +104,8 @@ describe('UsersPage other filters', () => {
 			authMethod: 'facebook',
 			plan: 'constructor',
 			inactiveDays: '7',
+			status: 'banned',
+			role: 'owner',
 		});
 
 		expect(adminFetch).toHaveBeenCalledWith('/admin/users?page=1');

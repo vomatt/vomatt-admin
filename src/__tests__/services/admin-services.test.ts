@@ -26,7 +26,7 @@ import { requestOtp } from '@/lib/api/services/auth';
 import { deleteComment } from '@/lib/api/services/comments';
 import { createCommunity } from '@/lib/api/services/communities';
 import { setLookupActive } from '@/lib/api/services/lookups';
-import { closePoll, deletePoll, restorePoll, setPollPro } from '@/lib/api/services/polls';
+import { closePoll, deletePoll, restorePoll, setPollEndTime, setPollPro } from '@/lib/api/services/polls';
 import { createTag, deleteTag } from '@/lib/api/services/tags';
 import { changeUserPlan, setUserRoles, suspendUser, unlockUserLogin } from '@/lib/api/services/users';
 
@@ -89,6 +89,17 @@ describe('poll and community actions', () => {
 		expect(url).toBe('https://api.example.test/api/admin/votes/p1/pro');
 		expect(init.method).toBe('PUT');
 		expect(JSON.parse(init.body)).toEqual({ pro: true });
+	});
+
+	it('sends the new end time to the deadline endpoint', async () => {
+		fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: {} }));
+
+		await setPollEndTime('p1', '2026-12-01T09:00:00+08:00');
+
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe('https://api.example.test/api/admin/votes/p1/deadline');
+		expect(init.method).toBe('PUT');
+		expect(JSON.parse(init.body)).toEqual({ endTime: '2026-12-01T09:00:00+08:00' });
 	});
 
 	it('creates a community account and returns the API error for a taken username', async () => {

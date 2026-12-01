@@ -25,6 +25,11 @@ export async function setPollPro(pollId: string, pro: boolean) {
 	return adminMutation<AdminPoll>(pollPath(pollId, '/pro'), { method: 'PUT', body: { pro } });
 }
 
+/** Moves a scheduled or open poll's end time, which is also its deadline; an open Public poll's only later. `endTime` is ISO 8601 with an offset. */
+export async function setPollEndTime(pollId: string, endTime: string) {
+	return adminMutation<AdminPoll>(pollPath(pollId, '/deadline'), { method: 'PUT', body: { endTime } });
+}
+
 export async function restorePoll(pollId: string) {
 	return adminMutation<AdminPoll>(pollPath(pollId, '/restore'), { method: 'PATCH' });
 }

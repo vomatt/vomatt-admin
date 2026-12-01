@@ -4,7 +4,7 @@
 jest.mock('server-only', () => ({}));
 
 import { withQuery } from '@/lib/api/admin';
-import { pollStatus } from '@/lib/format';
+import { fromTaipeiLocal, pollStatus, toTaipeiLocal } from '@/lib/format';
 import { readPage, readParam, readSelectParam } from '@/lib/search-params';
 
 describe('withQuery', () => {
@@ -62,5 +62,18 @@ describe('pollStatus', () => {
 		['2026-10-20T00:00:00Z', 'ended'],
 	])('at %s is %s', (now, status) => {
 		expect(pollStatus(poll, Date.parse(now))).toBe(status);
+	});
+});
+
+describe('Taipei datetime-local', () => {
+	it('shows an instant as Taipei wall time, whatever its offset', () => {
+		expect(toTaipeiLocal('2026-12-01T01:30:00Z')).toBe('2026-12-01T09:30');
+		expect(toTaipeiLocal('2026-12-01T09:30:00+08:00')).toBe('2026-12-01T09:30');
+	});
+
+	it('reads a datetime-local value back as the same instant', () => {
+		expect(Date.parse(fromTaipeiLocal(toTaipeiLocal('2026-12-31T20:15:00Z')))).toBe(
+			Date.parse('2026-12-31T20:15:00Z')
+		);
 	});
 });
